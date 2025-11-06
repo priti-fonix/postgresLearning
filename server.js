@@ -1,25 +1,24 @@
+const express = require("express");
 require("dotenv").config();
-const { Client } = require("pg");
+const sequelize = require("./config/db");
+const authroute = require("./routes/authRoutes");
+const errorhandler = require("./middlewares/errorHandler");
+const logging = require("./middlewares/logging");
 
-// Option 1: Use individual config keys
-const client = new Client({
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  host: process.env.DB_HOST,
-  port: process.env.DB_PORT,
-  database: process.env.DB_NAME,
+const app = express();
+
+// Middleware
+app.use(express.json());
+
+// Routes
+app.use("/api/auth", logging, authroute);
+
+// Centralized error handler — must come *after* all routes
+app.use(errorhandler);
+
+const PORT = process.env.PORT || 3000;
+
+// Start the server *after* verifying DB connection
+app.listen(PORT, async () => {
+  console.log(` Server running on port ${PORT}`);
 });
-
-// Connect to database
-async function connectDB() {
-  try {
-    await client.connect();
-    console.log(" Connected to PostgreSQL!");
-  } catch (err) {
-    console.error(" Connection error:", err.message);
-    process.exit(1);
-  }
-}
-
-// Start the connection
-connectDB();
